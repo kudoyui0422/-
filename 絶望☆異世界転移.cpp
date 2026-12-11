@@ -76,6 +76,11 @@ int main()
 
     // main側で会話中のエンターキーの「押し下がり」を管理するフラグ
     bool oldMainKeyEnter = false;
+
+    //タイトル画面に戻った直後のエンターキー押しっぱなし防止フラグ
+    bool waitTitleEnterRelease = false;
+
+
     GameState state = STATE_TITLE;
 
 
@@ -90,17 +95,30 @@ int main()
 
         if (state == STATE_TITLE)
         {
-            int titleResult = title.Update();
-            title.Draw();
+            //エンディングから戻った直後はエンターキーが離されるまで入力を受け付けない
 
-            if (titleResult == 1)
+            if (waitTitleEnterRelease)
             {
-                state = STATE_PROLOGUE; // プロローグへ進む
-                SetMouseDispFlag(FALSE); // マウスを隠す
+                if (!currentKeyEnter) 
+                {
+                    waitTitleEnterRelease = false; //キーが離されたら解除
+                }
+                title.Draw(); //描画だけ行う
             }
-            else if (titleResult == 2)
+            else 
             {
-                break; // ゲーム終了
+                int titleResult = title.Update();
+                title.Draw();
+
+                if (titleResult == 1)
+                {
+                    state = STATE_PROLOGUE; // プロローグへ進む
+                    SetMouseDispFlag(FALSE); // マウスを隠す
+                }
+                else if (titleResult == 2)
+                {
+                    break; // ゲーム終了
+                }
             }
         }
 
@@ -276,12 +294,6 @@ int main()
                 {
                     text = "「ここはどこだ？！」";
                     currentFaceHandle = hPlayerFace; // プレイヤーのアイコン
-
-                    // 独り言の最中にエンターキーが押されたら会話を閉じる
-                    if (currentKeyEnter && !oldMainKeyEnter)
-                    {
-                        player.SetIsTalking(false);
-                    }
                 }
 
 
@@ -380,7 +392,7 @@ int main()
                     SetFontSize(24);
                     DrawFormatString(430, 600, GetColor(255, 255, 255), "%s", text.c_str());
 
-                    // 【追加】選択肢画面中（isSelecting == true）であれば、選択肢テキストとカーソルを描画する
+                    // 選択肢画面中（isSelecting == true）であれば、選択肢テキストとカーソルを描画する
                     if (isSelecting)
                     {
                         int cursorY = (selectCursor == 0) ? 645 : 680;
@@ -405,7 +417,7 @@ int main()
             }
         }
 
-        // ④ 【新規追加】ゲーム終了後のエンディング画面（STATE_ENDING）の描画・更新処理
+        // ゲーム終了後のエンディング画面（STATE_ENDING）の描画・更新処理
     else if (state == STATE_ENDING)
     {
         // エンディング画像が読み込まれていれば全画面に描画
@@ -462,6 +474,7 @@ int main()
         if (currentKeyEnter && !oldMainKeyEnter)
         {
             state = STATE_TITLE;
+            waitTitleEnterRelease = true; //キーが離されるまでタイトルの入力をブロック
             SetMouseDispFlag(TRUE); // タイトルに戻るのでマウスを再表示
         }
     }
@@ -475,7 +488,7 @@ int main()
     ::DeleteGraph(hPlayerFace);
     ::DeleteGraph(hNPCFace);
 
-    // 【追加】エンディング画像のメモリを安全に解放
+    // エンディング画像のメモリを安全に解放
     if (hHappyEndGraph != -1)  ::DeleteGraph(hHappyEndGraph);
     if (hBadEndGraph != -1)    ::DeleteGraph(hBadEndGraph);
     if (hNormalEndGraph != -1) ::DeleteGraph(hNormalEndGraph);
