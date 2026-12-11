@@ -205,7 +205,13 @@ int main()
                         // 選択肢を選び、エンターを押した時
                         else if (isSelecting)
                         {
-                            playerAnswers[questionIndex - 1] = (selectCursor == 0); // 上（0）なら正解(A), 下（1）なら不正解(B)
+                            //インデックスが0～3の範囲内であることを保証する
+                            if (questionIndex >= 1 && questionIndex <= 4)
+                            {
+                                // 上（0）なら正解(A), 下（1）なら不正解(B)
+                                playerAnswers[questionIndex - 1] = (selectCursor == 0); 
+                            }
+                            
                             isSelecting = false;
                             isNPCAnswering = true; // NPCのリアクションへ移行
                         }
@@ -473,6 +479,36 @@ int main()
         // エンディング画面でエンターキーを押したらタイトルに戻る
         if (currentKeyEnter && !oldMainKeyEnter)
         {
+            //1.各クラスの変数だけをリセット（再代入　＝　は使わない）
+            npc.Reset();
+            player.Reset();
+            prologue.Reset();
+
+
+            //2.プロローグ直後の会話、タイマー関係フラグの初期化
+            prologueWaitTimer = 0;
+            isFirstPrologueEnd = false;
+            hasStartedFirstTalk = false;
+            hasTalkedFirst = false;
+
+
+            //3.質問状態、選択肢、回答配列の初期化
+            questionIndex = 0;
+            isSelecting = false;
+            selectCursor = 0;
+            isNPCAnswering = false;
+            for (int i = 0; i < 4; i++)
+            {
+                playerAnswers[i] = false;
+            }
+
+
+            //4.エンディング管理変数の初期化
+            currentEndType = 0;
+            hCurrentEndGraph = -1;
+
+
+            //5.タイトル画面へ遷移
             state = STATE_TITLE;
             waitTitleEnterRelease = true; //キーが離されるまでタイトルの入力をブロック
             SetMouseDispFlag(TRUE); // タイトルに戻るのでマウスを再表示

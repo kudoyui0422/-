@@ -41,6 +41,16 @@ public:
 	void ResetMessage() { messageIndex = 0; }
 
 
+	//2周目開始時に座標や状態を初期化する関数（画像は消さない)
+	void Reset()
+	{
+		x = 580;      // NPC.cpp のコンストラクタと同じ初期X座標
+		y =150;      // NPC.cpp のコンストラクタと同じ初期Y座標
+		velocity = 0.0f;
+		onGround = false;
+		messageIndex = 0;
+	}
+
 	//main等からFieldのアドレスを受け取る
 	void SetField(Field* f) { field = f; }
 	int GetX() const { return x; }

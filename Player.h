@@ -49,5 +49,17 @@ public:
 	//外部から会話状態を強制的に変更出来る関数
 	void SetIsTalking(bool flag) { isTalking = flag; }
 
+	//2周目開始時にプレイヤーの座標や向き、会話状態を初期化する
+	void Reset()
+	{
+		x = 580;   // Player.cpp のコンストラクタと同じ初期X座標
+		y = 500;     // Player.cpp のコンストラクタと同じ初期Y座標
+		direction = 0;    // 前向きに戻す
+		velocity = 0.0f;
+		onGround = false;
+		isTalking = false;
+		oldKeyEnter = true;
+	}
+
 };
 
