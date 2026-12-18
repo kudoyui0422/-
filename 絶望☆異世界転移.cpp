@@ -48,11 +48,11 @@ int main()
     int hNPCFace = LoadGraph("イラスト/NPCアイコン.png");
 
     // --- エンディング画像用のハンドル ---
-    int hHappyEndGraph = LoadGraph("イラスト/ハッピーエンド.jpg");  // エンド1用
-    int hBadEndGraph = LoadGraph("イラスト/バッドエンド.jpg");  // エンド2用
-    int hNormalEndGraph = LoadGraph("イラスト/ノーマルエンド.jpg"); // ノーマル用
-    int hEvolutionEndGraph = LoadGraph("イラスト/進化エンド.jpg"); // エンド3用（まだ無いのでとりあえず-1）
-    int hWeakEndGraph = LoadGraph("イラスト/ノーマルエンド.jpg"); // エンド4用
+    int hHappyEndGraph = LoadGraph("イラスト/ハッピーエンド.jpg"); 
+    int hBadEndGraph = LoadGraph("イラスト/バッドエンド.jpg");  
+    int hNormalEndGraph = LoadGraph("イラスト/ノーマルエンド.jpg"); 
+    int hEvolutionEndGraph = LoadGraph("イラスト/進化エンド.jpg"); 
+    int hDailyEndGraph = LoadGraph("イラスト/日常エンド.jpg"); 
 
     // プロローグ終了後のウェイト用タイマー（60フレーム ＝ 約1秒）
 
@@ -70,7 +70,7 @@ int main()
     bool isNPCAnswering = false;  //選択肢を選んだ後のNPCのリアクションを表示中か
     bool playerAnswers[4] = { false, false, false, false }; //プレイヤーの選択（true:正解、false:不正解）
 
-    int currentEndType = 0;       //1:ハッピー, 2:バッド, 3:進化, 4:衰弱, 5:ノーマル
+    int currentEndType = 0;       //1:ハッピー, 2:バッド, 3:進化, 4:日常, 5:ノーマル
     int hCurrentEndGraph = -1;    //現在表示するエンディング画像のハンドル
 
 
@@ -249,10 +249,10 @@ int main()
                                     currentEndType = 3;              // 進化エンド
                                     hCurrentEndGraph = hEvolutionEndGraph;
                                 }
-                                else if (!q1 && q2 && q3 && q4) 
+                                else if (q1 && !q2 && q3 && !q4) 
                                 {
-                                    currentEndType = 5;              // ノーマル
-                                    hCurrentEndGraph = hWeakEndGraph;
+                                    currentEndType = 4;              // 日常
+                                    hCurrentEndGraph = hDailyEndGraph;
                                 }
                                 else
                                 {
@@ -465,7 +465,7 @@ int main()
         else
         if (currentEndType == 4)
         {
-            endName = "「ノーマルエンド」目覚めたら...";
+            endName = "「日常エンド」いつもの日常";
            
         }
         else
@@ -529,7 +529,7 @@ int main()
     if (hBadEndGraph != -1)    ::DeleteGraph(hBadEndGraph);
     if (hNormalEndGraph != -1) ::DeleteGraph(hNormalEndGraph);
     if (hEvolutionEndGraph != -1) ::DeleteGraph(hEvolutionEndGraph);
-    if (hWeakEndGraph != -1)   ::DeleteGraph(hWeakEndGraph);
+    if (hDailyEndGraph != -1)   ::DeleteGraph(hDailyEndGraph);
 
     ::DxLib_End();
     return 0;
